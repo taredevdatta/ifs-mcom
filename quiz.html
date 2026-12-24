@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Money Trail Quiz: Indian Financial System</title>
+<style>:root{--bg:#eef4f1;--ink:#14342b;--card:#fff;--acc:#1f6f57;--gold:#b7791f;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10201b;--ink:#e4f1ec;--card:#1a2f28;--acc:#6fcfae;--gold:#f0c060}}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Georgia,serif}main{max-width:620px;margin:auto;padding:20px}
+button{display:block;width:100%;margin:10px 0;padding:12px;text-align:left;font:inherit;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:6px;cursor:pointer}
+button.ok{background:var(--acc);color:var(--bg)}button.no{border-style:dashed;border-color:var(--gold)}button:disabled{cursor:default}
+progress{width:100%;accent-color:var(--gold)}</style></head><body><main>
+<h1>Money Trail Quiz</h1><p>10 points for each correct answer, 5 bonus points from the third in a row.</p>
+<progress id="p" max="12" value="0"></progress><p id="s" aria-live="polite"></p><div id="q"></div></main>
+<script>
+// [CO, question, correct answer, wrong, wrong, wrong, explanation]
+const Q=[
+[1,"Which is a core function of a financial system?","Moving savings into investment","Fixing prices of all goods","Collecting all direct taxes","Printing company share certificates","It links savers with users of funds."],
+[1,"Major financial sector reforms in India began in","1991","1969","1980","2016","Reforms followed the 1991 crisis."],
+[2,"Call money is borrowed for","One day","One month","Three months","One year","Notice money covers 2 to 14 days."],
+[2,"Treasury bills are issued","At a discount and repaid at face value","With monthly interest payments","By listed companies","With no maturity date","The difference is the investor’s return."],
+[2,"If RBI raises the repo rate, banks’ short-term borrowing cost tends to","Rise","Fall","Become zero","Stay fixed by law","A higher policy rate tightens liquidity."],
+[3,"Deposit ₹10,000, reserve ratio 20%. Maximum total deposits are","₹50,000","₹12,000","₹40,000","₹2,00,000","10,000 ÷ 0.20 = 50,000."],
+[3,"In a bank’s balance sheet, loans and advances are","Assets","Liabilities","Capital","Reserves","They are money owed to the bank."],
+[3,"Holding more liquid assets generally","Improves liquidity but lowers earnings","Raises both liquidity and earnings","Removes all risk","Reduces liquidity","Liquid assets usually earn less."],
+[4,"Insurable interest means the policyholder","Would suffer a financial loss from the event","Earns interest on the premium","Owns shares of the insurer","Can insure any stranger","Without it, insurance becomes a wager."],
+[4,"A pure term plan mainly provides","Death cover, usually with no maturity benefit","Guaranteed market returns","A bank overdraft","Cover for goods in transit","It buys protection at low cost."],
+[5,"A company sells new shares to the public for the first time in the","Primary market","Secondary market","Call money market","Treasury bill market","Later trading is in the secondary market."],
+[5,"Fund assets ₹500 crore, liabilities ₹20 crore, units 40 crore. NAV per unit is","₹12","₹12.50","₹13","₹20","(500 − 20) ÷ 40 = 12."]];
+let i=0,pts=0,run=0,co={},$=id=>document.getElementById(id);
+function show(){const q=Q[i],box=$("q");$("p").value=i;$("s").textContent=`Points: ${pts}. Streak: ${run}.`;
+box.innerHTML=`<h2>Question ${i+1} of 12 (CO${q[0]})</h2><p>${q[1]}</p>`;
+q.slice(2,6).map((t,k)=>[Math.random(),t,k]).sort((a,b)=>a[0]-b[0]).forEach(([,t,k])=>{const b=document.createElement("button");b.textContent=t;b.dataset.k=k;b.onclick=()=>pick(k,b);box.append(b)})}
+function pick(k,btn){const q=Q[i],c=co[q[0]]||(co[q[0]]=[0,0]);c[1]++;
+document.querySelectorAll("#q button").forEach(b=>{b.disabled=true;if(b.dataset.k==0){b.classList.add("ok");b.textContent="✓ "+b.textContent}});
+if(k===0){c[0]++;run++;pts+=run>2?15:10}else{run=0;btn.classList.add("no");btn.textContent="✗ "+btn.textContent}
+$("s").textContent=`Points: ${pts}. Streak: ${run}.`;
+const n=document.createElement("button");n.textContent=i<11?"Next question":"See my result";n.onclick=()=>++i<12?show():end();
+const e=document.createElement("p");e.textContent=q[6];$("q").append(e,n)}
+function end(){$("p").value=12;const right=Object.values(co).reduce((a,c)=>a+c[0],0);
+const badge=right>=10?"Market Master":right>=7?"Smart Investor":"Keep Saving: try again";
+$("q").innerHTML=`<h2>${badge}</h2><p>${right} of 12 correct, ${pts} points.</p><ul>${Object.entries(co).map(([k,c])=>`<li>CO${k}: ${c[0]} of ${c[1]}</li>`).join("")}</ul>`;
+const b=document.createElement("button");b.textContent="Play again";b.onclick=()=>{i=pts=run=0;co={};show()};$("q").append(b)}
+show();
+</script></body></html>

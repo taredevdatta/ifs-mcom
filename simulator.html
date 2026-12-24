@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Run a Bank: Balance Sheet Simulator</title>
+<style>:root{--bg:#eef4f1;--ink:#14342b;--card:#fff;--acc:#1f6f57;--bad:#a8432a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10201b;--ink:#e4f1ec;--card:#1a2f28;--acc:#6fcfae;--bad:#ff9a7a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,serif}main{max-width:720px;margin:auto;padding:20px}
+label{display:block;margin:14px 0}input{width:100%;accent-color:var(--acc)}section{background:var(--card);border-radius:8px;padding:4px 16px;margin:16px 0;overflow-x:auto}
+table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px solid var(--acc)}td+td{text-align:right}.bad{color:var(--bad);font-weight:bold}</style></head><body><main>
+<h1>Run a Bank</h1><p>You have ₹10,000 crore: capital 1,000, deposits 8,000, borrowings 1,000. Decide how to use it. All rates are illustrative.</p>
+<section id="in"></section><section><table id="out"></table><p id="msg" aria-live="polite"></p></section>
+<h2>Missions</h2><ol><li>Earn a return on assets above 1.5% and survive a 20% withdrawal.</li><li>Raise bad loans to 5%. What happens to capital?</li><li>Make the safest bank you can. What did it cost in profit?</li></ol></main>
+<script>
+const S=[["cash","Cash and balances with RBI (% of assets)",2,30,6],["call","Money at call (%)",0,20,4],["inv","Investments (%)",10,40,25],["npa","Loans lost this year (% of loans)",0,10,1],["wd","Sudden deposit withdrawal (%)",0,40,10]];
+const $=id=>document.getElementById(id);
+S.forEach(([id,t,a,b,v])=>$("in").insertAdjacentHTML("beforeend",`<label>${t}: <b id="${id}v"></b><input type="range" id="${id}" min="${a}" max="${b}" value="${v}"></label>`));
+const fmt=n=>Math.round(n).toLocaleString("en-IN");
+function run(){const v={};S.forEach(([id])=>{v[id]=+$(id).value;$(id+"v").textContent=v[id]+"%"});
+const cash=v.cash*100,call=v.call*100,inv=v.inv*100,loan=10000-cash-call-inv;
+const loss=loan*v.npa/100,profit=call*.06+inv*.07+loan*.10-8000*.05-1000*.07-150-loss;
+const roa=profit/100,liq=(cash+call)/80,cap=(1000+profit)/(10000+profit)*100;
+const need=80*v.wd,have=cash+call+inv*.9,ok=have>=need;
+const rows=[["Loans and advances (balance)","₹"+fmt(loan)+" crore"],["Profit or loss","₹"+fmt(profit)+" crore"],["Return on assets (profitability)",roa.toFixed(2)+"%"],["Liquid assets to deposits (liquidity)",liq.toFixed(1)+"%"],["Capital to total assets (solvency)",cap.toFixed(1)+"%"],["Loans to deposits",(loan/80).toFixed(1)+"%"]];
+$("out").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+$("msg").className=ok&&profit>=0?"":"bad";
+$("msg").textContent=(ok?`The bank can pay the withdrawal of ₹${fmt(need)} crore`:`Liquidity crisis: short by ₹${fmt(need-have)} crore`)+(profit<0?", but it made a loss that reduces capital.":".")}
+$("in").addEventListener("input",run);run();
+</script></body></html>
